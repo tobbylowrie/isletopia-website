@@ -107,6 +107,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '安全落点', link: '/wiki/便利功能/安全落点' },
         { text: '伤害显示', link: '/wiki/便利功能/伤害显示' },
         { text: '游商加速', link: '/wiki/便利功能/游商加速' },
+        { text: '随机刻加速', link: '/wiki/便利功能/随机刻加速' },
         { text: '邮箱', link: '/wiki/便利功能/邮箱' },
         { text: '传送牌', link: '/wiki/便利功能/传送牌' },
         { text: '云仓', link: '/wiki/便利功能/云仓' },
