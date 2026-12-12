@@ -60,6 +60,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '假日群岛', link: '/wiki/岛屿特性/假日群岛' },
         { text: '海洋世界', link: '/wiki/岛屿特性/海洋世界' },
         { text: '基因鸡', link: '/wiki/岛屿特性/基因鸡' },
+        { text: '凡家物语', link: '/wiki/岛屿特性/凡家物语' },
         { text: '粘液科技', link: '/wiki/岛屿特性/粘液科技' },
         { text: '淬炼', link: '/wiki/岛屿特性/淬炼' }
       ]
@@ -113,6 +114,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '传送牌', link: '/wiki/便利功能/传送牌' },
         { text: '云仓', link: '/wiki/便利功能/云仓' },
         { text: '岛屿管理', link: '/wiki/便利功能/岛屿管理' },
+        { text: 'SMP 领地', link: '/wiki/便利功能/领地' },
         { text: '岛屿开关', link: '/wiki/便利功能/岛屿开关' }
       ]
     },
