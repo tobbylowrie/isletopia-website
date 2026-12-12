@@ -113,6 +113,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '传送牌', link: '/wiki/便利功能/传送牌' },
         { text: '云仓', link: '/wiki/便利功能/云仓' },
         { text: '岛屿管理', link: '/wiki/便利功能/岛屿管理' },
+        { text: 'SMP 领地', link: '/wiki/便利功能/领地' },
         { text: '岛屿开关', link: '/wiki/便利功能/岛屿开关' }
       ]
     },
