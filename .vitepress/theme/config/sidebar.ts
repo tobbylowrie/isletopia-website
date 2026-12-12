@@ -140,6 +140,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '烫手山芋', link: '/wiki/服务器小游戏/烫手山芋' },
         { text: '击击棒', link: '/wiki/服务器小游戏/击击棒' },
         { text: '射箭', link: '/wiki/服务器小游戏/射箭' },
+        { text: '信标突围', link: '/wiki/服务器小游戏/信标突围' },
         { text: '扫雷', link: '/wiki/服务器小游戏/扫雷' },
         { text: '彩色跑酷', link: '/wiki/服务器小游戏/彩色跑酷' },
         { text: '红绿灯', link: '/wiki/服务器小游戏/红绿灯' },
