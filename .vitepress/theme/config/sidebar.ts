@@ -45,6 +45,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '海底求生', link: '/wiki/空岛类型/海底求生' },
         { text: '惊变空岛100天🔥', link: '/wiki/空岛类型/惊变空岛100天' },
         { text: '极限生存挑战', link: '/wiki/空岛类型/极限生存挑战' },
+        { text: '四季空岛', link: '/wiki/空岛类型/四季空岛' },
         { text: '粘液科技空岛', link: '/wiki/空岛类型/粘液科技空岛' },
         { text: '特殊岛屿', link: '/wiki/空岛类型/特殊岛屿' }
       ]
