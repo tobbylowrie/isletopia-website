@@ -60,6 +60,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '假日群岛', link: '/wiki/岛屿特性/假日群岛' },
         { text: '海洋世界', link: '/wiki/岛屿特性/海洋世界' },
         { text: '基因鸡', link: '/wiki/岛屿特性/基因鸡' },
+        { text: '无尽贪婪', link: '/wiki/岛屿特性/无尽贪婪' },
         { text: '粘液科技', link: '/wiki/岛屿特性/粘液科技' },
         { text: '淬炼', link: '/wiki/岛屿特性/淬炼' }
       ]
