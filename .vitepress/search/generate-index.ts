@@ -8,7 +8,7 @@
 //
 // 运行环境（两条路径都可用）：
 //   - vitepress build 的 buildEnd 钩子（config.mts）：随任何构建环境自动执行，
-//     保证 CF Pages 等外部构建的产物也带 search/；
+//     正式站和预览站都带 search/；
 //   - node scripts/build-search-index.ts 手动执行：由 Node 直接运行本文件
 //     （类型剥离，仅支持可擦除语法），要求 Node ≥ 22.18 / 23.6+（推荐 24 LTS，见仓库根 .node-version）。
 // 注意：Node 的类型剥离不做 import 扩展名推断，相对导入必须显式写 .ts。
@@ -19,7 +19,7 @@ import { gzipSync } from 'node:zlib'
 import { parse } from 'node-html-parser'
 import { tokenize } from './tokenizer.ts'
 // 索引范围白名单与前端共用同一份配置（唯一数据源，含搜索快捷键定义）
-import { SEARCH_SOURCES } from '../theme/config/search.ts'
+import { SEARCH_SOURCES, SEARCH_CHUNK_SIZE as CHUNK } from '../theme/config/search.ts'
 
 // BM25 参数，前端 engine.ts 从 meta 里读取同一份（k1 词频饱和、b 长度归一强度）
 const K1 = 1.2
@@ -28,8 +28,6 @@ const B = 0.75
 const W_TITLE = 10
 const W_HEADING = 4
 const W_BODY = 1
-// 每片原文包含的文档数：前端按 docId/CHUNK 定位取片
-const CHUNK = 25
 // 高频虚词裁剪：单字（1-gram）若出现在超过一半的文档（且绝对量不小），
 // 对排序几乎无贡献（IDF≈0），丢掉能省下可观的索引体积。只裁单字，bigram 全保留。
 const PRUNE_DF_RATIO = 0.5
@@ -140,6 +138,7 @@ export function generateSearchIndex(distDir: string): void {
   const docs: Array<{ url: string; title: string; secs: Section[]; tf: Map<string, number> }> = []
   for (const { file, url } of pages) {
     const root = parse(readFileSync(file, 'utf8'))
+    if (root.querySelector('meta[name="robots"]')?.getAttribute('content')?.includes('noindex')) continue
     const doc = root.querySelector('.vp-doc')
     if (!doc) {
       console.warn(`[search-index] 跳过无 .vp-doc 的页面：${url}`)

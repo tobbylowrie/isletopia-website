@@ -9,6 +9,9 @@ import { LINKS, NAV, SEO, SIDEBAR, SITE_INFO } from './theme/config'
 
 // 「动态」页聚合的文章目录（须与 NewsFeed.vue 的 glob 保持一致）
 const FEED_DIRS = ['blogs', 'events', 'changelog', 'notices']
+const hiddenArticles = new Set<string>()
+const base = process.env.VITEPRESS_BASE || '/'
+const publicUrl = (url: string) => url.startsWith('/') ? base + url.slice(1) : url
 
 // —— 文章「最后修改时间」：取自 md 文件的 git 最后提交时间，无需手工维护 frontmatter ——
 const repoRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -26,6 +29,11 @@ function getFeedLastUpdatedMap(): Map<string, number> {
   if (feedLastUpdatedMap) return feedLastUpdatedMap
   const map = new Map<string, number>()
   try {
+    // 浅克隆的边界提交会把整批文章都记成同一天，缺少历史时只显示发布日期。
+    if (execSync('git rev-parse --is-shallow-repository', { cwd: repoRoot, encoding: 'utf8' }).trim() === 'true') {
+      feedLastUpdatedMap = map
+      return map
+    }
     // git log 按时间倒序输出，每个文件取第一个触及它的提交即最后修改时间
     // -c core.quotepath=false：保证中文文件名按 UTF-8 输出而非八进制转义
     const output = execSync(
@@ -49,7 +57,7 @@ function getFeedLastUpdatedMap(): Map<string, number> {
 }
 
 // —— 「活动」栏：扫描 events/ 目录自动生成，无需手工登记 ——
-// 导航「活动」入口指向 /events/，该页重定向到最新一篇；左侧边栏列出全部活动。
+// /events/ 按参与方式介绍活动，侧边栏列出所有公开活动。
 // 过滤规则与动态页一致：hide: true 不展示；按 date frontmatter 倒序（ISO 日期可直接按字典序比）。
 interface EventItem {
   title: string
@@ -76,7 +84,7 @@ function getEventsList(): EventItem[] {
       date: get('date') || ''
     })
   }
-  list.sort((a, b) => (a.date < b.date ? 1 : -1))
+  list.sort((a, b) => b.date.localeCompare(a.date) || a.url.localeCompare(b.url, 'zh-CN'))
   eventsListCache = list
   return list
 }
@@ -91,19 +99,20 @@ const eventsSidebar = [
   }
 ]
 
-// 最新一篇活动：/events/ 导航入口页重定向的目标
-const latestEvent = getEventsList()[0]
-
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   // 站点基本信息取自 theme/config/siteInfo.ts
+  base,
   title: SITE_INFO.name,
   description: SITE_INFO.description,
   lang: SITE_INFO.lang,
-  sitemap: { hostname: SEO.hostname },
-  // 仓库 README.md 是给 GitHub 看的说明，不作为站点页面构建/收录；
+  sitemap: {
+    hostname: SEO.hostname,
+    transformItems: (items) => items.filter(({ url }) => !hiddenArticles.has(url))
+  },
+  // 仓库说明和维护约定，不作为站点页面构建/收录；
   // staff/ 是管理组成员数据（frontmatter，仅供 StaffCarousel.vue 读取），同样不生成页面
-  srcExclude: ['README.md', 'staff/*.md'],
+  srcExclude: ['README.md', 'AGENTS.md', 'staff/*.md', 'notices/这是一条公告模板.md'],
   // 合成表页面（/crafting）的物品贴图虚拟模块，贴图由插件直接写入构建产物，见 mc-textures-plugin.mts
   vite: {
     plugins: [mcTextures()],
@@ -112,7 +121,7 @@ export default defineConfig({
     }
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/png', href: SITE_INFO.favicon }],
+    ['link', { rel: 'icon', type: 'image/png', href: publicUrl(SITE_INFO.favicon) }],
     ['meta', { name: 'keywords', content: SEO.keywords.join(', ') }],
     // 正文字体：思源黑体（Noto Sans SC），走国内 CDN（Google Fonts 镜像）加速
     ['link', { rel: 'preconnect', href: 'https://fonts.loli.net', crossorigin: '' }],
@@ -122,13 +131,10 @@ export default defineConfig({
     // 用内联脚本在首屏前加上，避免顶部闪现原版配色导航栏。
     // 注意：本版本 head 元组为 [tag, attrs, innerHTML]，脚本体是第三个元素
     ['script', {},
-      `(function(){if(location.pathname==='/'||/\\/index\\.html(\\?|#|$)/.test(location.pathname))document.documentElement.classList.add('home-over-video')})()`
+      `if (location.pathname === ${JSON.stringify(base)} || location.pathname === ${JSON.stringify(base + 'index.html')}) document.documentElement.classList.add('home-over-video')`
     ]
   ],
-  // 全站搜索的构建期索引：在 vitepress build 的 buildEnd 里直接生成，
-  // 保证任何构建环境（CF Pages、本地）的产物都带 <outDir>/search/，
-  // 不再依赖 package.json 构建命令里串联的独立脚本步骤（CF 上缺失会导致
-  // 线上 /search/meta.json 404、搜索报「索引加载失败」）。逻辑见 search/generate-index.ts
+  // 直接从生成的页面读取标题和锚点，保证搜索结果可以定位到对应章节。
   buildEnd({ outDir }) {
     generateSearchIndex(outDir)
   },
@@ -136,13 +142,22 @@ export default defineConfig({
     const fp = pageData.filePath
     const frontmatter = { ...pageData.frontmatter }
 
+    // 只向首页发送已核对的好评摘录，页面和浏览器使用同一顺序。
+    if (fp === 'index.md') {
+      const reviews = readFileSync(path.join(repoRoot, 'scripts/scrape-reviews/reviews.json'), 'utf8')
+      frontmatter.featuredReviews = JSON.parse(reviews).filter(
+        (r: { featured?: boolean; rating: number }) => r.featured && r.rating === 5
+      )
+    }
+
     // 为「动态」文章注入 git 最后提交时间（frontmatter.lastUpdated），供 ArticleMeta 显示「最后修改时间」
-    const isFeedArticle = !!fp && FEED_DIRS.some((d) => fp.startsWith(`${d}/`))
+    const isFeedArticle = !!fp && fp !== 'events/index.md' && FEED_DIRS.some((d) => fp.startsWith(`${d}/`))
     if (isFeedArticle) {
       const ts = getFeedLastUpdatedMap().get(fp)
       if (ts) {
-        const d = new Date(ts * 1000)
-        frontmatter.lastUpdated = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        frontmatter.lastUpdated = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Asia/Shanghai'
+        }).format(ts * 1000)
       }
     }
 
@@ -170,14 +185,9 @@ export default defineConfig({
       ['meta', { name: 'twitter:card', content: SEO.twitterCard }]
     )
 
-    // 「活动」导航入口直达最新一篇：/events/ 入口页注入重定向
-    // （meta refresh 无 JS 兜底 + 脚本即时跳转；URL 带 .html 直达静态产物）
-    if (pageData.relativePath === 'events/index.md' && latestEvent) {
-      const target = `${latestEvent.url}.html`
-      frontmatter.head.push(
-        ['meta', { 'http-equiv': 'refresh', content: `0; url=${target}` }],
-        ['script', {}, `location.replace(${JSON.stringify(target)})`]
-      )
+    if (isFeedArticle && frontmatter.hide === true) {
+      hiddenArticles.add(pagePath)
+      frontmatter.head.push(['meta', { name: 'robots', content: 'noindex' }])
     }
 
     return { frontmatter }
@@ -209,7 +219,7 @@ export default defineConfig({
     // navbar 右侧媒体链接：与首页 SocialLinks.vue 共用 theme/config/links.ts 的 socials
     socialLinks: LINKS.socials.map((l) => ({
       icon: socialIcon(l.icon),
-      link: l.href,
+      link: publicUrl(l.href),
       ariaLabel: l.name
     }))
   }

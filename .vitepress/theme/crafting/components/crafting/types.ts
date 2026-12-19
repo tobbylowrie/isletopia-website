@@ -4,6 +4,9 @@
  */
 export interface VanillaRecipeJson {
   type?: string
+  /** 服务器配方适用的岛屿或玩法 */
+  scope?: string
+  note?: string
   /** crafting_shaped 的图案行，每行 ≤3 字符，空格表示空位 */
   pattern?: unknown[]
   /** pattern 字符 → 物品引用 的映射 */
@@ -30,6 +33,8 @@ export interface RecipeSlot {
   count: number
   /** 引用来自 tag（无具体图标，轮播展示成员） */
   isTag?: boolean
+  /** 配方直接列出的可替换原料 */
+  alternatives?: string[]
   /** 显示名语言键覆盖（如酿造药水 "item.minecraft.potion.effect.strength"），优先于 id 推断 */
   nameKey?: string
 }
@@ -76,6 +81,8 @@ export interface ParsedRecipe {
   containerKey?: string
   /** 卡片标题物品 id 覆盖（如纹饰配方以锻造模板命名），优先于产物槽位名 */
   titleItem?: string
+  /** 按用途命名的通用配方 */
+  titleText?: string
   slots: Partial<Record<SlotKey, RecipeSlot>>
 }
 

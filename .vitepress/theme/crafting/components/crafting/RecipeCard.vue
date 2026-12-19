@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { parseRecipe } from './parse'
 import { recipeTitle } from './icons'
-import type { ParsedRecipe, RecipeSlot, SlotKey } from './types'
+import type { VanillaRecipeJson } from './types'
 import CraftingSurface from './surfaces/CraftingSurface.vue'
 import FurnaceSurface from './surfaces/FurnaceSurface.vue'
 import BrewingSurface from './surfaces/BrewingSurface.vue'
@@ -22,7 +22,7 @@ const props = withDefaults(
     scale?: number
     /** 是否已收藏（收藏状态由调用方持有，卡片仅展示与上报点击） */
     favorite?: boolean
-    /** 附加徽章文案（黄色，如自定义配方显示「服务器自定义」），与类型徽章并列展示 */
+    /** 服务器配方的适用范围 */
     badge?: string
   }>(),
   { scale: 1, favorite: false, badge: undefined },
@@ -40,6 +40,33 @@ const scaleValue = computed(() => {
 // 卡片标题 = 产物槽位显示名（titleKey 覆盖优先），无产物时回退类型标签
 const title = computed(() => (parsed.value.ok ? recipeTitle(parsed.value.recipe) : ''))
 
+const specialNotes: Record<string, string> = {
+  'minecraft:crafting_special_repairitem': '以铁镐为例，合并两件相同的可损耗物品。普通附魔消失，诅咒保留。',
+  'minecraft:crafting_special_mapextending': '普通地图最多扩大到 4 级，探险家地图不能扩展。',
+  'minecraft:crafting_special_bannerduplicate': '一面有 1 至 6 层图案的旗帜和一面同底色空白旗帜。原旗保留。',
+  'minecraft:crafting_special_bookcloning': '使用成书原稿或原稿的副本。原书保留。',
+  'minecraft:crafting_special_firework_rocket': '图中展示带烟花之星的做法。烟花之星可省略。',
+  'minecraft:crafting_special_firework_star': '图中展示带拖迹的做法，钻石可省略。',
+}
+
+const caption = computed(() => {
+  if (!parsed.value.ok || !props.recipe || typeof props.recipe !== 'object') return ''
+  const raw = props.recipe as VanillaRecipeJson
+  const parts: string[] = []
+  if (parsed.value.recipe.kind === 'furnace' && typeof raw.cookingtime === 'number') {
+    parts.push(`约 ${raw.cookingtime / 20} 秒`)
+    if (typeof raw.experience === 'number' && parsed.value.recipe.slots['cooking.fuel']) {
+      parts.push(`${raw.experience} 经验`)
+    }
+  }
+  const note = raw.note ?? specialNotes[raw.type ?? '']
+  if (note) parts.push(note)
+  if (raw.add_material_count_to_result === true) {
+    parts.push('同一张原图可配 1 至 8 张空地图，图中以 1 张为例。')
+  }
+  return parts.join(' · ')
+})
+
 // transform: scale 不改变布局占位，用 ResizeObserver 量自然尺寸撑开 wrapper
 const naturalRef = ref<HTMLElement | null>(null)
 const naturalSize = ref({ width: 0, height: 0 })
@@ -55,7 +82,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 const wrapperStyle = computed(() => {
   const { width, height } = naturalSize.value
-  if (!width || !height) return undefined
+  if (scaleValue.value === 1 || !width || !height) return undefined
   return {
     width: `${Math.round(width * scaleValue.value)}px`,
     height: `${Math.round(height * scaleValue.value)}px`,
@@ -69,7 +96,7 @@ const wrapperStyle = computed(() => {
       <!-- 解析成功：目录卡片 -->
       <article v-if="parsed.ok" class="rc-card">
         <div class="rc-head">
-          <h2 class="rc-title">{{ title }}</h2>
+          <h2 class="rc-title" :title="title">{{ title }}</h2>
           <span v-if="badge" class="rc-badge is-yellow">{{ badge }}</span>
           <button
             class="rc-fav"
@@ -109,6 +136,7 @@ const wrapperStyle = computed(() => {
             <SmithingSurface v-else :slots="parsed.recipe.slots" />
           </div>
         </div>
+        <p v-if="caption" class="rc-caption">{{ caption }}</p>
       </article>
 
       <!-- 解析失败：同尺寸错误卡片 -->
@@ -140,8 +168,15 @@ const wrapperStyle = computed(() => {
   --minecraft-slot-border-br: #ffffff;
 }
 
+.rc-caption {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .rc-card {
-  height: 208px;
+  min-height: 208px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -230,6 +265,7 @@ const wrapperStyle = computed(() => {
 }
 
 .rc-preview {
+  min-height: 152px;
   margin-top: 8px;
   display: flex;
   flex: 1 1 0%;

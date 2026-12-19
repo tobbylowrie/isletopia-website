@@ -7,21 +7,19 @@ import { LINKS } from './links'
 export const NAV: DefaultTheme.NavItem[] = [
   { text: '🏠 首页', link: '/' },
   { text: '📰 最新动态', link: '/update' },
-  // 「活动」入口：/events/ 页自动重定向到最新一篇活动，侧边栏列出全部活动（config.mts 扫描生成）
   { text: '🎉 活动', link: '/events/' },
   // 新手必看/规则已并入 Wiki（侧边栏「新手必看」「高手必看」分组），导航收敛为单一 Wiki 入口
   { text: '📚 Wiki', link: '/wiki/' },
   {
     text: '🗂️ 资源与工具',
     items: [
-      // 存档下载改走外链（mc.molean.com），链接统一在 links.ts
+      { text: '🍲 合成配方查询', link: '/crafting' },
+      { text: '📖 存档下载指南', link: '/resources/saves' },
       { text: '🌐 岛屿存档下载', link: LINKS.saveDownloadUrl },
-      // 以下入口暂时从导航隐藏，恢复时取消注释即可
-      // { text: '作品墙', link: '/resources/works' },
-      // { text: '合影墙', link: '/resources/photos' },
-      // { text: '服务器图库', link: '/resources/gallery' },
-      // { text: '活动Replay回放', link: '/resources/replays' },
-      { text: '🍲 合成配方查询', link: '/crafting' }
+      { text: '玩家作品墙', link: '/resources/works' },
+      { text: '玩家合影', link: '/resources/photos' },
+      { text: '服务器图库', link: '/resources/gallery' },
+      { text: '玩家视频', link: '/resources/replays' }
     ]
   },
   // 常见问题已并入 Wiki 侧边栏底部分组，不再单独占导航位

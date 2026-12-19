@@ -1,8 +1,7 @@
 // 文档侧边栏（唯一数据源）：wiki 全量启用（新手必看/高手必看已并入）；分组可折叠、默认收起
 // （collapsed: true），当前页所在分组挂载/切页时会自动展开。其他根级路径（blogs、
 // changelog 等）不匹配任何 key，不受影响。
-// 分组的入口页统一是该分类下的 wiki/<分类>/总览.md，列为 items 的第一项；分组本身不挂
-// link（点标题只负责展开收起），目录里「总览」与文章平级可见。
+// 设有总览的分组把总览列在第一项。分组标题只负责展开或收起。
 // 消费方：config.mts（themeConfig.sidebar，另「活动」分组由 config 扫描 events/ 生成）。
 // 增删页面条目、调整分组只动这里；注意新增页面后要在这里同步登记，否则页面左侧无目录。
 
@@ -45,6 +44,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '海底求生', link: '/wiki/空岛类型/海底求生' },
         { text: '惊变空岛100天🔥', link: '/wiki/空岛类型/惊变空岛100天' },
         { text: '极限生存挑战', link: '/wiki/空岛类型/极限生存挑战' },
+        { text: '四季空岛', link: '/wiki/空岛类型/四季空岛' },
         { text: '粘液科技空岛', link: '/wiki/空岛类型/粘液科技空岛' },
         { text: '特殊岛屿', link: '/wiki/空岛类型/特殊岛屿' }
       ]
@@ -59,7 +59,13 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '随机方块', link: '/wiki/岛屿特性/随机方块' },
         { text: '假日群岛', link: '/wiki/岛屿特性/假日群岛' },
         { text: '海洋世界', link: '/wiki/岛屿特性/海洋世界' },
-        { text: '基因鸡', link: '/wiki/岛屿特性/基因鸡' },
+        { text: '鸡因空岛 · 基因鸡育种', link: '/wiki/岛屿特性/基因鸡' },
+        { text: '凡家物语（MCA）', link: '/wiki/岛屿特性/凡家物语' },
+        { text: '农夫乐事', link: '/wiki/岛屿特性/农夫乐事' },
+        { text: '千古乐事', link: '/wiki/岛屿特性/千古乐事' },
+        { text: '四季钓鱼（Tide）', link: '/wiki/岛屿特性/四季钓鱼' },
+        { text: '家具', link: '/wiki/岛屿特性/家具' },
+        { text: '无尽贪婪', link: '/wiki/岛屿特性/无尽贪婪' },
         { text: '粘液科技', link: '/wiki/岛屿特性/粘液科技' },
         { text: '淬炼', link: '/wiki/岛屿特性/淬炼' }
       ]
@@ -80,6 +86,7 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
       items: [
         { text: '幻形', link: '/wiki/特殊功能/幻形' },
         { text: '幻形图鉴', link: '/wiki/特殊功能/幻形图鉴' },
+        { text: '玩家女仆', link: '/wiki/特殊功能/玩家女仆' },
         { text: '幽匿侵蚀', link: '/wiki/特殊功能/幽匿侵蚀' },
         { text: '祈愿池', link: '/wiki/特殊功能/祈愿池' },
         { text: '幸运色', link: '/wiki/特殊功能/幸运色' },
@@ -107,10 +114,13 @@ export const SIDEBAR: DefaultTheme.Sidebar = {
         { text: '安全落点', link: '/wiki/便利功能/安全落点' },
         { text: '伤害显示', link: '/wiki/便利功能/伤害显示' },
         { text: '游商加速', link: '/wiki/便利功能/游商加速' },
+        { text: '随机刻加速', link: '/wiki/便利功能/随机刻加速' },
+        { text: '离岛免冻结', link: '/wiki/便利功能/离岛免冻结' },
         { text: '邮箱', link: '/wiki/便利功能/邮箱' },
         { text: '传送牌', link: '/wiki/便利功能/传送牌' },
         { text: '云仓', link: '/wiki/便利功能/云仓' },
         { text: '岛屿管理', link: '/wiki/便利功能/岛屿管理' },
+        { text: 'SMP 领地', link: '/wiki/便利功能/领地' },
         { text: '岛屿开关', link: '/wiki/便利功能/岛屿开关' }
       ]
     },
